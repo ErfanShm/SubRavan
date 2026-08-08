@@ -182,17 +182,18 @@ echo.
 echo  Processing project: !NAME!
 echo  ----------------------------------------
 
+set "ARGS="
 set "HAD=0"
 for %%F in ("input\!NAME!\*.srt" "input\!NAME!\*.ass" "input\!NAME!\*.ssa" "input\!NAME!\*.vtt" "input\!NAME!\*.zip") do (
     if exist "%%~fF" (
         set "HAD=1"
-        echo.
-        echo  -- %%~nxF
-        subravan process "%%~fF"
+        set ARGS=!ARGS! "%%~fF"
     )
 )
 if "!HAD!"=="0" (
     echo  No .srt / .ass / .vtt / .zip files in input\!NAME!\
+) else (
+    subravan process !ARGS!
 )
 echo.
 pause

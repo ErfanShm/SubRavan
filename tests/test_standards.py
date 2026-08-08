@@ -1,5 +1,5 @@
 from subravan.models import Cue
-from subravan.standards import apply_rtl_ordering, apply_standards, grapheme_len, split_into_lines
+from subravan.standards import apply_standards, grapheme_len, split_into_lines
 
 
 def test_grapheme_len_ignores_combining_marks():
@@ -25,19 +25,8 @@ def test_apply_standards_removes_empty_and_fixes_timing():
     assert cleaned[1].end_ms > cleaned[1].start_ms
 
 
-def test_apply_rtl_strips_controls_keeps_logical_order():
-    text = "من میرم دنبال Wolverine و Gambit."
-    fixed = apply_rtl_ordering(text)
-    assert fixed == text
-    assert "\u200e" not in fixed
-    assert "\u200f" not in fixed
-    assert "\u2067" not in fixed
-
-
-def test_apply_rtl_strips_old_marks():
-    text = "\u200f\u200eJean\u200e، داشتم فکر می‌کردم"
-    fixed = apply_rtl_ordering(text)
-    assert "\u200e" not in fixed
-    assert "\u200f" not in fixed
-    assert fixed.startswith("Jean") or "Jean" in fixed
-    assert "داشتم" in fixed
+def test_apply_standards_strips_bidi_marks():
+    cues = [Cue(0, 0, 1000, "\u200fسلام\u200e")]
+    cleaned, report = apply_standards(cues)
+    assert cleaned[0].text == "سلام"
+    assert "\u200f" not in cleaned[0].text

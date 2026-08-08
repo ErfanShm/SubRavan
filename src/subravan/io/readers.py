@@ -12,51 +12,32 @@ logger = logging.getLogger(__name__)
 
 SUPPORTED_EXTENSIONS = {".srt", ".ass", ".ssa", ".vtt"}
 
-# Prefer Western European first — DVD rips with è/é/à are usually cp1252, not cp1250.
-_FALLBACK_ENCODINGS = (
-    "cp1252",
-    "latin-1",
-    "cp1250",
-    "cp1251",
-    "cp1256",
-    "iso-8859-1",
-)
-
 
 def detect_encoding(raw: bytes) -> str:
     """Pick a usable text encoding for subtitle bytes."""
-    for enc in ("utf-8-sig", "utf-8"):
-        try:
-            raw.decode(enc)
-            return enc
-        except UnicodeDecodeError:
-            pass
-
-    # Try Western European before charset guess — avoids cp1250 mis-detecting "chère".
-    for enc in ("cp1252", "latin-1"):
+    for enc in ("utf-8-sig", "utf-8", "cp1252", "latin-1"):
         try:
             raw.decode(enc)
             return enc
         except (UnicodeDecodeError, LookupError):
-            continue
+            pass
 
     best = from_bytes(raw).best()
     if best is not None and best.encoding:
-        enc = best.encoding
         try:
-            raw.decode(enc)
-            return enc
+            raw.decode(best.encoding)
+            return best.encoding
         except (UnicodeDecodeError, LookupError):
             pass
 
-    for enc in _FALLBACK_ENCODINGS:
+    for enc in ("cp1250", "cp1251", "cp1256"):
         try:
             raw.decode(enc)
             return enc
         except (UnicodeDecodeError, LookupError):
             continue
 
-    return "latin-1"  # always decodes
+    return "latin-1"
 
 
 def read_text(path: Path) -> tuple[str, str]:

@@ -120,11 +120,3 @@ pytest
 ```
 
 Package code lives in `src/subravan/`.
-
-## Roadmap
-
-- Video / audio → Farsi ASS (speech-to-text), reusing the same Cue → ASS path
-
-## License
-
-Add a license when you publish the repo (e.g. MIT).
